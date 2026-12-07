@@ -120,34 +120,6 @@
         <item quantity="other">%1$d mots</item>
     </plurals>
 
-    <!-- Custom words (Whisper recognition bias) -->
-    <string name="btn_custom_words">Mots personnalisés</string>
-    <string name="custom_words_title">Mots personnalisés</string>
-    <string name="custom_words_desc">Ajoutez des noms, des termes techniques ou des mots inhabituels pour améliorer la reconnaissance. Les modèles Whisper les reçoivent comme indice ; les autres modèles les ignorent.</string>
-    <string name="custom_words_active_model">Modèle actif : %1$s</string>
-    <string name="custom_words_builtin">intégré</string>
-    <string name="custom_words_not_whisper">Le modèle actif n\'est pas un modèle Whisper ; il peut donc ignorer les mots personnalisés.</string>
-    <string name="custom_words_help_title">Comment ça marche</string>
-    <string name="custom_words_help_body">Les mots personnalisés sont transmis aux modèles Whisper comme invite initiale, orientant la reconnaissance vers vos noms et termes. Ils n\'ont aucun effet sur les autres modèles.\n\nConfidentialité : la liste est stockée uniquement dans l\'espace privé de cette application et sert seulement sur cet appareil à guider le modèle hors ligne. Elle n\'est jamais envoyée ni partagée.</string>
-    <string name="custom_words_empty">Pas encore de mots personnalisés</string>
-    <string name="custom_words_add">Ajouter un mot</string>
-    <string name="custom_words_add_hint">Mot ou expression</string>
-    <string name="custom_words_edit">Modifier le mot</string>
-    <string name="custom_words_delete">Supprimer le mot</string>
-    <string name="custom_words_import">Importer une liste</string>
-    <string name="custom_words_import_hint">Un mot par ligne</string>
-    <string name="custom_words_saved">Enregistré</string>
-    <string name="custom_words_duplicate">Déjà dans la liste</string>
-    <string name="custom_words_empty_input">Saisissez un mot</string>
-    <string name="custom_words_too_long">Trop long (max %1$d caractères)</string>
-    <string name="custom_words_limit">Liste pleine (max %1$d mots)</string>
-    <string name="custom_words_import_done">%1$d mots importés</string>
-    <string name="custom_words_import_none">Rien de nouveau à importer</string>
-    <plurals name="custom_words_count">
-        <item quantity="one">%1$d mot</item>
-        <item quantity="other">%1$d mots</item>
-    </plurals>
-
     <string name="section_benchmark">Test de performance</string>
     <string name="desc_benchmark">Mesure la vitesse de transcription du modèle actif sur cet appareil à l\'aide d\'un enregistrement de test en anglais intégré (11 s).</string>
     <string name="btn_benchmark">Lancer le test</string>

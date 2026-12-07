@@ -3,11 +3,11 @@
     <string name="app_name">Offline Voice Input</string>
     <string name="welcome_title">Voice Input &amp; Subtitles</string>
     <string name="welcome_subtitle">Fully offline, private, and fast.</string>
-    
+
     <string name="section_ime">Alternative: Voice keyboard</string>
     <string name="desc_ime">Prefer a dedicated keyboard? Enable the Offline Voice Input keyboard, then switch to it from your keyboard switcher when you want voice input as its own keyboard.</string>
     <string name="btn_ime_settings">Open Keyboard Settings</string>
-    
+
     <string name="section_subs">Live Subtitles</string>
     <string name="desc_subs">Display subtitles for any audio playing on your device. After starting, select \'Share entire screen\' for best results.</string>
     <string name="subs_unsupported">Live subtitles need Android 10 or newer: older versions don\'t let apps capture the audio other apps play.</string>
@@ -17,12 +17,12 @@
     <string name="subs_advanced_body">Android normally shows a “Start recording or casting?” dialog every time subtitles start. Advanced users can pre-approve it once via adb, so subtitles start instantly from then on:\n\n1. Enable Developer options and USB debugging, connect your device to a computer with adb installed.\n\n2. Run:\n\n%1$s\n\nThat\'s it: the setting survives reboots, and you can turn USB debugging back off afterwards. The app itself doesn\'t change: Android just auto-grants the dialog.\n\nTo undo it:\n\n%2$s\n\nNote: this relies on undocumented Android behavior (the PROJECT_MEDIA app-op). On some devices (e.g. certain Xiaomi/Samsung builds) it may not work or may get reset by the system; the normal dialog is always the fallback.</string>
     <string name="subs_advanced_copy">Copy command</string>
     <string name="subs_advanced_copied">Command copied</string>
-    
+
     <string name="status_label">Status:</string>
     <string name="status_checking">Checking assets...</string>
     <string name="status_ready">Ready</string>
     <string name="status_error">Error</string>
-    
+
     <string name="section_settings">Settings</string>
     <string name="setting_auto_record">Auto-start recording</string>
     <string name="setting_auto_record_desc">Automatically begin recording when the keyboard opens</string>
@@ -116,34 +116,6 @@
     <string name="no_model_short">No speech model installed. Open Offline Voice Input to add one.</string>
     <string name="voice_no_model">No speech model installed yet. Tap here to add one.</string>
     <string name="ime_no_model_hint">Open the app to add one</string>
-
-    <!-- Custom words (Whisper recognition bias) -->
-    <string name="btn_custom_words">Custom words</string>
-    <string name="custom_words_title">Custom words</string>
-    <string name="custom_words_desc">Add names, technical terms, or unusual words to bias recognition. Whisper models receive them as a hint toward these words; other models ignore them.</string>
-    <string name="custom_words_active_model">Active model: %1$s</string>
-    <string name="custom_words_builtin">built-in</string>
-    <string name="custom_words_not_whisper">The active model isn\'t a Whisper model, so it may ignore custom words.</string>
-    <string name="custom_words_help_title">How it works</string>
-    <string name="custom_words_help_body">Custom words are passed to Whisper models as an initial prompt, biasing recognition toward your names and terms. They have no effect on other models.\n\nPrivacy: the list is stored only in this app\'s private storage and is used solely on this device to guide the offline model. It is never uploaded or shared.</string>
-    <string name="custom_words_empty">No custom words yet</string>
-    <string name="custom_words_add">Add word</string>
-    <string name="custom_words_add_hint">Word or phrase</string>
-    <string name="custom_words_edit">Edit word</string>
-    <string name="custom_words_delete">Delete word</string>
-    <string name="custom_words_import">Import list</string>
-    <string name="custom_words_import_hint">One word per line</string>
-    <string name="custom_words_saved">Saved</string>
-    <string name="custom_words_duplicate">Already in the list</string>
-    <string name="custom_words_empty_input">Enter a word</string>
-    <string name="custom_words_too_long">Too long (max %1$d characters)</string>
-    <string name="custom_words_limit">List is full (max %1$d words)</string>
-    <string name="custom_words_import_done">Imported %1$d words</string>
-    <string name="custom_words_import_none">Nothing new to import</string>
-    <plurals name="custom_words_count">
-        <item quantity="one">%1$d word</item>
-        <item quantity="other">%1$d words</item>
-    </plurals>
 
     <!-- Custom words (Whisper recognition bias) -->
     <string name="btn_custom_words">Custom words</string>
