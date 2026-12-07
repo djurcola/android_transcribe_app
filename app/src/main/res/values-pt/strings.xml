@@ -120,6 +120,34 @@
         <item quantity="other">%1$d palavras</item>
     </plurals>
 
+    <!-- Custom words (Whisper recognition bias) -->
+    <string name="btn_custom_words">Palavras personalizadas</string>
+    <string name="custom_words_title">Palavras personalizadas</string>
+    <string name="custom_words_desc">Adicione nomes, termos técnicos ou palavras incomuns para melhorar o reconhecimento. Os modelos Whisper recebem-nas como uma dica; outros modelos ignoram-nas.</string>
+    <string name="custom_words_active_model">Modelo ativo: %1$s</string>
+    <string name="custom_words_builtin">integrado</string>
+    <string name="custom_words_not_whisper">O modelo ativo não é um modelo Whisper, por isso pode ignorar as palavras personalizadas.</string>
+    <string name="custom_words_help_title">Como funciona</string>
+    <string name="custom_words_help_body">As palavras personalizadas são passadas aos modelos Whisper como um prompt inicial, direcionando o reconhecimento para os seus nomes e termos. Não têm efeito noutros modelos.\n\nPrivacidade: a lista é armazenada apenas no armazenamento privado desta app e é usada somente neste dispositivo para orientar o modelo offline. Nunca é enviada nem partilhada.</string>
+    <string name="custom_words_empty">Ainda sem palavras personalizadas</string>
+    <string name="custom_words_add">Adicionar palavra</string>
+    <string name="custom_words_add_hint">Palavra ou frase</string>
+    <string name="custom_words_edit">Editar palavra</string>
+    <string name="custom_words_delete">Eliminar palavra</string>
+    <string name="custom_words_import">Importar lista</string>
+    <string name="custom_words_import_hint">Uma palavra por linha</string>
+    <string name="custom_words_saved">Guardado</string>
+    <string name="custom_words_duplicate">Já está na lista</string>
+    <string name="custom_words_empty_input">Introduza uma palavra</string>
+    <string name="custom_words_too_long">Muito longo (máx. %1$d caracteres)</string>
+    <string name="custom_words_limit">Lista cheia (máx. %1$d palavras)</string>
+    <string name="custom_words_import_done">%1$d palavras importadas</string>
+    <string name="custom_words_import_none">Nada de novo para importar</string>
+    <plurals name="custom_words_count">
+        <item quantity="one">%1$d palavra</item>
+        <item quantity="other">%1$d palavras</item>
+    </plurals>
+
     <string name="section_benchmark">Teste de desempenho</string>
     <string name="desc_benchmark">Mede a velocidade de transcrição do modelo ativo neste aparelho usando uma gravação de teste em inglês integrada (11 s).</string>
     <string name="btn_benchmark">Iniciar teste</string>

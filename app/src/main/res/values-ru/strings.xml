@@ -122,6 +122,36 @@
         <item quantity="other">%1$d слов</item>
     </plurals>
 
+    <!-- Custom words (Whisper recognition bias) -->
+    <string name="btn_custom_words">Пользовательские слова</string>
+    <string name="custom_words_title">Пользовательские слова</string>
+    <string name="custom_words_desc">Добавляйте имена, технические термины или необычные слова, чтобы улучшить распознавание. Модели Whisper получают их как подсказку; другие модели их игнорируют.</string>
+    <string name="custom_words_active_model">Активная модель: %1$s</string>
+    <string name="custom_words_builtin">встроенная</string>
+    <string name="custom_words_not_whisper">Активная модель не является моделью Whisper, поэтому может игнорировать пользовательские слова.</string>
+    <string name="custom_words_help_title">Как это работает</string>
+    <string name="custom_words_help_body">Пользовательские слова передаются моделям Whisper как начальная подсказка, направляя распознавание на ваши имена и термины. На другие модели они не влияют.\n\nКонфиденциальность: список хранится только в закрытом хранилище приложения и используется исключительно на этом устройстве для управления офлайн-моделью. Он никогда не загружается и не передаётся.</string>
+    <string name="custom_words_empty">Пока нет пользовательских слов</string>
+    <string name="custom_words_add">Добавить слово</string>
+    <string name="custom_words_add_hint">Слово или фраза</string>
+    <string name="custom_words_edit">Изменить слово</string>
+    <string name="custom_words_delete">Удалить слово</string>
+    <string name="custom_words_import">Импортировать список</string>
+    <string name="custom_words_import_hint">По одному слову в строке</string>
+    <string name="custom_words_saved">Сохранено</string>
+    <string name="custom_words_duplicate">Уже есть в списке</string>
+    <string name="custom_words_empty_input">Введите слово</string>
+    <string name="custom_words_too_long">Слишком длинное (макс. %1$d символов)</string>
+    <string name="custom_words_limit">Список заполнен (макс. %1$d слов)</string>
+    <string name="custom_words_import_done">Импортировано слов: %1$d</string>
+    <string name="custom_words_import_none">Нечего импортировать</string>
+    <plurals name="custom_words_count">
+        <item quantity="one">%1$d слово</item>
+        <item quantity="few">%1$d слова</item>
+        <item quantity="many">%1$d слов</item>
+        <item quantity="other">%1$d слов</item>
+    </plurals>
+
     <string name="section_benchmark">Тест скорости</string>
     <string name="desc_benchmark">Измеряет скорость распознавания активной модели на этом устройстве по встроенной тестовой записи на английском (11 с).</string>
     <string name="btn_benchmark">Запустить тест</string>

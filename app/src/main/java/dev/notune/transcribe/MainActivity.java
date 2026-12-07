@@ -6,6 +6,7 @@ import android.net.Uri;
 import android.content.pm.PackageManager;
 import android.content.pm.ResolveInfo;
 import android.content.res.ColorStateList;
+import android.net.Uri;
 import android.os.Bundle;
 import android.provider.Settings;
 import android.speech.RecognizerIntent;
@@ -112,6 +113,18 @@ public class MainActivity extends AppCompatActivity {
         if (!ModelStore.hasBuiltinModel(this)) {
             ((TextView) findViewById(R.id.text_models_desc)).setText(R.string.models_desc_no_builtin);
         }
+
+        findViewById(R.id.btn_custom_words).setOnClickListener(v ->
+                startActivity(new Intent(this, CustomWordsActivity.class)));
+
+        findViewById(R.id.btn_history).setOnClickListener(v ->
+                startActivity(new Intent(this, HistoryActivity.class)));
+
+        setupBubbleSwitch();
+        setupA11ySwitch();
+        setupRetentionRadio();
+        setupBubbleUnloadRadio();
+        setupBubbleSizeRadio();
 
         findViewById(R.id.btn_custom_words).setOnClickListener(v ->
                 startActivity(new Intent(this, CustomWordsActivity.class)));

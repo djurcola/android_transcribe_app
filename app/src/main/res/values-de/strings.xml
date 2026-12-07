@@ -120,6 +120,34 @@
         <item quantity="other">%1$d Wörter</item>
     </plurals>
 
+    <!-- Custom words (Whisper recognition bias) -->
+    <string name="btn_custom_words">Benutzerdefinierte Wörter</string>
+    <string name="custom_words_title">Benutzerdefinierte Wörter</string>
+    <string name="custom_words_desc">Füge Namen, Fachbegriffe oder ungewöhnliche Wörter hinzu, um die Erkennung zu verbessern. Whisper-Modelle erhalten sie als Hinweis; andere Modelle ignorieren sie.</string>
+    <string name="custom_words_active_model">Aktives Modell: %1$s</string>
+    <string name="custom_words_builtin">integriert</string>
+    <string name="custom_words_not_whisper">Das aktive Modell ist kein Whisper-Modell und ignoriert möglicherweise benutzerdefinierte Wörter.</string>
+    <string name="custom_words_help_title">So funktioniert es</string>
+    <string name="custom_words_help_body">Benutzerdefinierte Wörter werden an Whisper-Modelle als Anfangs-Prompt übergeben und lenken die Erkennung in Richtung deiner Namen und Begriffe. Auf andere Modelle haben sie keine Wirkung.\n\nPrivatsphäre: Die Liste wird nur im privaten Speicher der App gespeichert und ausschließlich auf diesem Gerät verwendet, um das Offline-Modell zu steuern. Sie wird nie hochgeladen oder geteilt.</string>
+    <string name="custom_words_empty">Noch keine benutzerdefinierten Wörter</string>
+    <string name="custom_words_add">Wort hinzufügen</string>
+    <string name="custom_words_add_hint">Wort oder Phrase</string>
+    <string name="custom_words_edit">Wort bearbeiten</string>
+    <string name="custom_words_delete">Wort löschen</string>
+    <string name="custom_words_import">Liste importieren</string>
+    <string name="custom_words_import_hint">Ein Wort pro Zeile</string>
+    <string name="custom_words_saved">Gespeichert</string>
+    <string name="custom_words_duplicate">Bereits in der Liste</string>
+    <string name="custom_words_empty_input">Gib ein Wort ein</string>
+    <string name="custom_words_too_long">Zu lang (max. %1$d Zeichen)</string>
+    <string name="custom_words_limit">Liste ist voll (max. %1$d Wörter)</string>
+    <string name="custom_words_import_done">%1$d Wörter importiert</string>
+    <string name="custom_words_import_none">Nichts Neues zu importieren</string>
+    <plurals name="custom_words_count">
+        <item quantity="one">%1$d Wort</item>
+        <item quantity="other">%1$d Wörter</item>
+    </plurals>
+
     <string name="section_benchmark">Benchmark</string>
     <string name="desc_benchmark">Misst, wie schnell das aktive Modell auf diesem Gerät transkribiert, anhand einer integrierten englischen Testaufnahme (11 s).</string>
     <string name="btn_benchmark">Benchmark starten</string>
