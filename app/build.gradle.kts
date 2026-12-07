@@ -5,18 +5,36 @@ plugins {
     id("com.android.application")
 }
 
+// ABIs to build native code for. Releases ship arm64 only; pass e.g.
+// -PtargetAbis=x86_64 (comma-separated) to run on an x86_64 emulator.
+val targetAbis = (project.findProperty("targetAbis") as String? ?: "arm64-v8a")
+    .split(",").map { it.trim() }.filter { it.isNotEmpty() }
+
 android {
     namespace = "dev.notune.transcribe"
-    compileSdk = 35
+    compileSdk = 36
 
     defaultConfig {
         applicationId = "dev.notune.transcribe"
         minSdk = 26
-        targetSdk = 35
-        versionCode = 25
-        versionName = "0.1.24"
+        targetSdk = 36
+        versionCode = 26
+        versionName = "0.2.3-custom.1"
         ndk {
-            abiFilters += setOf("arm64-v8a", "x86_64")
+            abiFilters += targetAbis
+        }
+    }
+
+    // "standard" (GitHub releases, Google Play) ships the Parakeet model;
+    // "fdroid" is the same app without it: F-Droid builds everything from
+    // source, so users import a model they downloaded in their browser.
+    flavorDimensions += "distribution"
+    productFlavors {
+        create("standard") {
+            dimension = "distribution"
+        }
+        create("fdroid") {
+            dimension = "distribution"
         }
     }
 
@@ -34,7 +52,11 @@ android {
 
     buildTypes {
         release {
-            isMinifyEnabled = false
+            // R8 drops the unused parts of Material/AppCompat. Native code
+            // calls back into Java by name; proguard-rules.pro keeps those.
+            isMinifyEnabled = true
+            isShrinkResources = true
+            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
             signingConfig = signingConfigs.getByName("release")
         }
     }
@@ -64,12 +86,15 @@ android {
     packaging {
         jniLibs {
             useLegacyPackaging = false          // extractNativeLibs=false (16KB safe)
+            // Already stripped of debug info by cargoNdkBuild; AGP's stripping
+            // would also remove the function names native crash traces show.
             keepDebugSymbols += "**/*.so"
         }
     }
 
     // Play Asset Delivery: large model files go into a separate asset pack
-    // so the base module stays under the 200 MB Play Store limit.
+    // so the base module stays under the 200 MB Play Store limit. Only the
+    // standard flavor is built as a bundle.
     assetPacks += listOf(":model_assets")
 }
 
@@ -81,11 +106,8 @@ val isBundle = gradle.startParameter.taskNames.any {
     it.contains("bundle", ignoreCase = true)
 }
 if (!isBundle) {
-    android.sourceSets.getByName("main") {
-        assets.srcDirs(
-            "src/main/assets",
-            rootProject.file("model_assets/src/main/assets")
-        )
+    android.sourceSets.getByName("standard") {
+        assets.srcDirs(rootProject.file("model_assets/src/main/assets"))
     }
 }
 
@@ -140,23 +162,44 @@ val cargoNdkBuild by tasks.registering(Exec::class) {
     val jniLibsDir = project.file("src/main/jniLibs")
 
     commandLine(
-        "cargo", "ndk",
-        "-t", "arm64-v8a",
-        "-o", jniLibsDir.absolutePath,
-        "build", "--release"
+        listOf("cargo", "ndk") +
+            targetAbis.flatMap { listOf("-t", it) } +
+            listOf("-o", jniLibsDir.absolutePath, "build", "--release")
     )
 
-    // Copy libc++_shared.so from NDK (needed because Rust links against it dynamically)
+    // Copy libc++_shared.so from NDK (needed because Rust links against it
+    // dynamically), then drop the debug info from both libraries: the NDK's
+    // libc++ alone carries 7.5 MB of it. The symbol tables stay, so native crash
+    // traces keep their function names. Stripped here with the NDK's own tool,
+    // not by AGP, whose stripping quietly does nothing when it doesn't find the
+    // NDK it expects; builds must come out the same everywhere (F-Droid).
     doLast {
         val ndkPath = environment["ANDROID_NDK_HOME"] as String
-        val libcpp = file("$ndkPath/toolchains/llvm/prebuilt/linux-x86_64/sysroot/usr/lib/aarch64-linux-android/libc++_shared.so")
-        if (libcpp.exists()) {
-            val destDir = File(jniLibsDir, "arm64-v8a")
+        val triples = mapOf("arm64-v8a" to "aarch64-linux-android", "x86_64" to "x86_64-linux-android")
+        val llvmStrip = file("$ndkPath/toolchains/llvm/prebuilt/linux-x86_64/bin/llvm-strip")
+        if (!llvmStrip.exists()) {
+            throw GradleException("llvm-strip not found in NDK at: ${llvmStrip.absolutePath}")
+        }
+        targetAbis.forEach { abi ->
+            val triple = triples[abi] ?: throw GradleException("Unsupported ABI: $abi")
+            val libcpp = file("$ndkPath/toolchains/llvm/prebuilt/linux-x86_64/sysroot/usr/lib/$triple/libc++_shared.so")
+            if (!libcpp.exists()) {
+                throw GradleException("libc++_shared.so not found in NDK at: ${libcpp.absolutePath}")
+            }
+            val destDir = File(jniLibsDir, abi)
             destDir.mkdirs()
             libcpp.copyTo(File(destDir, "libc++_shared.so"), overwrite = true)
-            println("Copied libc++_shared.so from NDK")
-        } else {
-            throw GradleException("libc++_shared.so not found in NDK at: ${libcpp.absolutePath}")
+            println("Copied libc++_shared.so ($abi) from NDK")
+
+            destDir.listFiles { f -> f.name.endsWith(".so") }!!.forEach { lib ->
+                val exitCode = ProcessBuilder(llvmStrip.absolutePath, "--strip-debug", lib.absolutePath)
+                    .inheritIO()
+                    .start()
+                    .waitFor()
+                if (exitCode != 0) {
+                    throw GradleException("llvm-strip failed on ${lib.name} (exit code $exitCode)")
+                }
+            }
         }
     }
 
@@ -298,6 +341,7 @@ val downloadModels by tasks.registering {
     }
 }
 
-tasks.named("preBuild") {
+// Only the standard flavor bundles the model; fdroid builds never download it.
+tasks.matching { it.name.matches(Regex("preStandard\\w*Build")) }.configureEach {
     dependsOn(downloadModels)
 }

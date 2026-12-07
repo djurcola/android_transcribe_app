@@ -21,6 +21,13 @@
         <intent>
             <action android:name="org.futo.inputmethod.latin.action.PAIR_OFFLINE_VOICE_BRIDGE" />
         </intent>
+        <!-- Keyboards call VoiceRecognitionService through SpeechRecognizer.
+             The framework checks the caller's mic permission inside this app,
+             which fails (ERROR_INSUFFICIENT_PERMISSIONS) for packages this app
+             can't see, so make input methods visible. -->
+        <intent>
+            <action android:name="android.view.InputMethod" />
+        </intent>
     </queries>
 
     <application
@@ -134,12 +141,13 @@
             android:foregroundServiceType="microphone"
             android:exported="true" />
 
-        <!-- IME Service -->
+        <!-- IME Service. Runs in the app process so the keyboard shares the one
+             loaded speech model with the popup, speech service and live
+             subtitles instead of holding a second copy (~0.5-1 GB). -->
         <service
             android:name=".RustInputMethodService"
             android:label="Offline Voice Input"
             android:permission="android.permission.BIND_INPUT_METHOD"
-            android:process=":ime"
             android:exported="true">
             <intent-filter>
                 <action android:name="android.view.InputMethod" />
