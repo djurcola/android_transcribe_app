@@ -17,19 +17,15 @@ use jni::objects::{GlobalRef, JClass, JObject};
 use jni::JNIEnv;
 use once_cell::sync::Lazy;
 
-use crate::engine;
+use crate::endpoint::Endpointer;
 use crate::voice_session::SendStream;
+use crate::{audio, engine};
 
-// --- Endpointing / VAD tuning -------------------------------------------------
-// These are deliberately simple heuristics on the smoothed mic level. Mic gain
-// varies a lot between devices, so they may need tuning; finalisation always
-// transcribes whatever was captured, so a mis-tuned threshold only affects the
-// auto-stop *timing*, never whether text is returned.
+// --- Endpointing tuning ------------------------------------------------------
+// Speech detection itself lives in `endpoint`. Finalisation always transcribes
+// whatever was captured, so endpointing only affects the auto-stop *timing*,
+// never whether text is returned.
 //
-/// Absolute smoothed level (0..1) that must be exceeded to count as speech.
-const MIN_SPEECH_LEVEL: f32 = 0.12;
-/// How far above the running noise floor a level must be to count as speech.
-const SPEECH_MARGIN: f32 = 0.08;
 /// Trailing silence after speech that triggers auto-finalisation.
 const SILENCE_MS: u64 = 1500;
 /// If no speech is ever detected, finalise after this long anyway.
@@ -49,10 +45,8 @@ const ERROR_NO_MATCH: i32 = 7;
 /// (the stream's callback holds an `Arc<Endpoint>`).
 struct Endpoint {
     audio_buffer: Mutex<Vec<f32>>,
-    last_voice: Mutex<Instant>,
-    noise_floor: Mutex<f32>,
+    endpointer: Mutex<Endpointer>,
     last_level_sent: Mutex<Instant>,
-    speech_started: AtomicBool,
     finalized: AtomicBool,
     cancelled: AtomicBool,
     started_at: Instant,
@@ -83,12 +77,7 @@ fn call_error(env: &mut JNIEnv, obj: &JObject, code: i32) {
 
 fn call_results(env: &mut JNIEnv, obj: &JObject, text: &str) {
     if let Ok(jtxt) = env.new_string(text) {
-        let _ = env.call_method(
-            obj,
-            "onResults",
-            "(Ljava/lang/String;)V",
-            &[(&jtxt).into()],
-        );
+        let _ = env.call_method(obj, "onResults", "(Ljava/lang/String;)V", &[(&jtxt).into()]);
     }
 }
 
@@ -152,10 +141,8 @@ pub unsafe extern "system" fn Java_dev_notune_transcribe_VoiceRecognitionService
     let now = Instant::now();
     let shared = Arc::new(Endpoint {
         audio_buffer: Mutex::new(Vec::new()),
-        last_voice: Mutex::new(now),
-        noise_floor: Mutex::new(0.0),
+        endpointer: Mutex::new(Endpointer::new()),
         last_level_sent: Mutex::new(now),
-        speech_started: AtomicBool::new(false),
         finalized: AtomicBool::new(false),
         cancelled: AtomicBool::new(false),
         started_at: now,
@@ -173,7 +160,8 @@ pub unsafe extern "system" fn Java_dev_notune_transcribe_VoiceRecognitionService
         call_void(&mut env2, shared.target.as_obj(), "onReadyForSpeech");
     }
 
-    // Open the microphone (16 kHz mono, matching the model + voice_session).
+    // Open a device-supported microphone format; the callback converts it to
+    // the model's mono 16 kHz input.
     let host = cpal::default_host();
     let device = match host.default_input_device() {
         Some(d) => d,
@@ -183,29 +171,82 @@ pub unsafe extern "system" fn Java_dev_notune_transcribe_VoiceRecognitionService
             return;
         }
     };
-    let config = cpal::StreamConfig {
-        channels: 1,
-        sample_rate: cpal::SampleRate(16000),
-        buffer_size: cpal::BufferSize::Default,
+    let input_format = match audio::select_input_format(&device) {
+        Ok(format) => format,
+        Err(_) => {
+            log::error!("recognition recorder config selection failed");
+            let mut env2 = jvm.attach_current_thread().unwrap();
+            call_error(&mut env2, shared.target.as_obj(), ERROR_AUDIO);
+            return;
+        }
     };
-
-    let cb_shared = shared.clone();
-    let stream = device.build_input_stream(
-        &config,
-        move |data: &[f32], _: &_| audio_callback(&cb_shared, data),
-        |e| log::error!("RecognitionService stream error: {}", e),
-        None,
-    );
+    let converter = Arc::new(Mutex::new(audio::CaptureConverter::new(
+        input_format.config.channels,
+        input_format.config.sample_rate.0,
+    )));
+    let error_shared = shared.clone();
+    let make_error = || {
+        let failure_shared = error_shared.clone();
+        move |_| recorder_failed(&failure_shared)
+    };
+    let stream = match input_format.sample_format {
+        cpal::SampleFormat::F32 => {
+            let cb_shared = shared.clone();
+            let converter = converter.clone();
+            device.build_input_stream(
+                &input_format.config,
+                move |data: &[f32], _| {
+                    audio_callback(&cb_shared, &converter.lock().unwrap().convert(data))
+                },
+                make_error(),
+                None,
+            )
+        }
+        cpal::SampleFormat::I16 => {
+            let cb_shared = shared.clone();
+            let converter = converter.clone();
+            device.build_input_stream(
+                &input_format.config,
+                move |data: &[i16], _| {
+                    audio_callback(
+                        &cb_shared,
+                        &converter.lock().unwrap().convert(&audio::i16_to_f32(data)),
+                    )
+                },
+                make_error(),
+                None,
+            )
+        }
+        cpal::SampleFormat::U16 => {
+            let cb_shared = shared.clone();
+            let converter = converter.clone();
+            device.build_input_stream(
+                &input_format.config,
+                move |data: &[u16], _| {
+                    audio_callback(
+                        &cb_shared,
+                        &converter.lock().unwrap().convert(&audio::u16_to_f32(data)),
+                    )
+                },
+                make_error(),
+                None,
+            )
+        }
+        _ => unreachable!(),
+    };
 
     match stream {
         Ok(s) => {
-            s.play().ok();
+            if s.play().is_err() {
+                log::error!("recognition recorder play failed");
+                recorder_failed(&shared);
+                return;
+            }
             *stream_holder.lock().unwrap() = Some(SendStream(s));
         }
-        Err(e) => {
-            log::error!("Failed to open microphone: {}", e);
-            let mut env2 = jvm.attach_current_thread().unwrap();
-            call_error(&mut env2, shared.target.as_obj(), ERROR_AUDIO);
+        Err(_) => {
+            log::error!("recognition recorder open failed");
+            recorder_failed(&shared);
             return;
         }
     }
@@ -228,7 +269,11 @@ pub unsafe extern "system" fn Java_dev_notune_transcribe_VoiceRecognitionService
     _env: JNIEnv,
     _class: JClass,
 ) {
-    let session = SESSION.lock().unwrap().as_ref().map(|s| (s.shared.clone(), s.stream.clone()));
+    let session = SESSION
+        .lock()
+        .unwrap()
+        .as_ref()
+        .map(|s| (s.shared.clone(), s.stream.clone()));
     if let Some((shared, stream)) = session {
         std::thread::spawn(move || finalize(shared, stream));
     }
@@ -260,6 +305,19 @@ pub unsafe extern "system" fn Java_dev_notune_transcribe_VoiceRecognitionService
 
 // --- Audio + endpointing ------------------------------------------------------
 
+/// Handle a CPAL runtime error without exposing device details, and release the
+/// active session so a later microphone request starts cleanly.
+fn recorder_failed(shared: &Arc<Endpoint>) {
+    if shared.finalized.swap(true, Ordering::SeqCst) {
+        return;
+    }
+    shared.cancelled.store(true, Ordering::SeqCst);
+    if let Ok(mut env) = shared.jvm.attach_current_thread() {
+        call_error(&mut env, shared.target.as_obj(), ERROR_AUDIO);
+    }
+    clear_session(shared);
+}
+
 fn audio_callback(shared: &Arc<Endpoint>, data: &[f32]) {
     if shared.finalized.load(Ordering::SeqCst) {
         return;
@@ -275,25 +333,11 @@ fn audio_callback(shared: &Arc<Endpoint>, data: &[f32]) {
     let rms = (sum / (data.len().max(1) as f32)).sqrt();
     let level = (rms * 6.0).clamp(0.0, 1.0);
 
-    let floor = *shared.noise_floor.lock().unwrap();
-    let is_speech = level > MIN_SPEECH_LEVEL && level > floor + SPEECH_MARGIN;
-
-    if is_speech {
-        *shared.last_voice.lock().unwrap() = Instant::now();
-        // First detected speech -> notify beginningOfSpeech exactly once.
-        if shared
-            .speech_started
-            .compare_exchange(false, true, Ordering::SeqCst, Ordering::SeqCst)
-            .is_ok()
-        {
-            if let Ok(mut env) = shared.jvm.attach_current_thread() {
-                call_void(&mut env, shared.target.as_obj(), "onBeginningOfSpeech");
-            }
+    // First detected speech -> notify beginningOfSpeech exactly once.
+    if shared.endpointer.lock().unwrap().push(data) {
+        if let Ok(mut env) = shared.jvm.attach_current_thread() {
+            call_void(&mut env, shared.target.as_obj(), "onBeginningOfSpeech");
         }
-    } else {
-        // Slowly adapt the noise floor while no speech is present.
-        let mut nf = shared.noise_floor.lock().unwrap();
-        *nf = *nf * 0.95 + level * 0.05;
     }
 
     // Throttled mic-level updates for the keyboard's waveform UI.
@@ -316,10 +360,12 @@ fn endpoint_monitor(shared: Arc<Endpoint>, stream: Arc<Mutex<Option<SendStream>>
         }
 
         let elapsed = shared.started_at.elapsed();
-        let speech = shared.speech_started.load(Ordering::SeqCst);
-        let silence = shared.last_voice.lock().unwrap().elapsed();
+        let (speech, silence_ms) = {
+            let ep = shared.endpointer.lock().unwrap();
+            (ep.speech_started(), ep.silence_ms())
+        };
 
-        let done = (speech && silence >= Duration::from_millis(SILENCE_MS))
+        let done = (speech && silence_ms >= SILENCE_MS)
             || elapsed >= Duration::from_millis(MAX_SESSION_MS)
             || (!speech && elapsed >= Duration::from_millis(NO_SPEECH_TIMEOUT_MS));
 
@@ -345,7 +391,7 @@ fn finalize(shared: Arc<Endpoint>, stream: Arc<Mutex<Option<SendStream>>>) {
     *stream.lock().unwrap() = None;
 
     let buffer = shared.audio_buffer.lock().unwrap().clone();
-    let speech = shared.speech_started.load(Ordering::SeqCst);
+    let speech = shared.endpointer.lock().unwrap().speech_started();
 
     let mut env = match shared.jvm.attach_current_thread() {
         Ok(e) => e,
@@ -364,7 +410,7 @@ fn finalize(shared: Arc<Endpoint>, stream: Arc<Mutex<Option<SendStream>>>) {
         return;
     }
 
-    if engine::get_engine().is_none() {
+    if !engine::is_current() {
         if engine::ensure_loaded(&mut env, target).is_err() {
             call_error(&mut env, target, ERROR_SERVER);
             clear_session(&shared);
@@ -374,7 +420,13 @@ fn finalize(shared: Arc<Endpoint>, stream: Arc<Mutex<Option<SendStream>>>) {
 
     match engine::get_engine() {
         Some(eng_arc) => {
-            let res = engine::transcribe_shared(&eng_arc, buffer);
+            let res = engine::transcribe_speech(&eng_arc, buffer);
+            // The client may have cancelled (and started a new session)
+            // while this ran; its result must not be delivered anymore.
+            if shared.cancelled.load(Ordering::SeqCst) {
+                clear_session(&shared);
+                return;
+            }
             match res {
                 Ok(text) if !text.trim().is_empty() => call_results(&mut env, target, &text),
                 Ok(_) => call_error(&mut env, target, ERROR_NO_MATCH),

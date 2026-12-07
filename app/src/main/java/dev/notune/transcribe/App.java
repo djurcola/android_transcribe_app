@@ -7,12 +7,15 @@ import com.google.android.material.color.DynamicColors;
 /**
  * Applies the saved dark-mode choice before any activity is created, and enables
  * Material You dynamic color on Android 12+. Runs in every process (including the
- * ":ime" keyboard process).
+ * keyboard service).
  */
 public class App extends Application {
+    private static final NativeContextBootstrap NATIVE_CONTEXT = new NativeContextBootstrap();
+
     @Override
     public void onCreate() {
         super.onCreate();
+        NATIVE_CONTEXT.initialize(this);
         ThemePrefs.apply(this);
         DynamicColors.applyToActivitiesIfAvailable(this);
     }

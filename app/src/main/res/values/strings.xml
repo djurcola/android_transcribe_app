@@ -3,25 +3,26 @@
     <string name="app_name">Offline Voice Input</string>
     <string name="welcome_title">Voice Input &amp; Subtitles</string>
     <string name="welcome_subtitle">Fully offline, private, and fast.</string>
-    
+
     <string name="section_ime">Alternative: Voice keyboard</string>
     <string name="desc_ime">Prefer a dedicated keyboard? Enable the Offline Voice Input keyboard, then switch to it from your keyboard switcher when you want voice input as its own keyboard.</string>
     <string name="btn_ime_settings">Open Keyboard Settings</string>
-    
+
     <string name="section_subs">Live Subtitles</string>
     <string name="desc_subs">Display subtitles for any audio playing on your device. After starting, select \'Share entire screen\' for best results.</string>
+    <string name="subs_unsupported">Live subtitles need Android 10 or newer: older versions don\'t let apps capture the audio other apps play.</string>
     <string name="btn_subs_start">Start Live Subtitles</string>
     <string name="btn_subs_advanced">Skip the permission dialog (advanced)</string>
     <string name="subs_advanced_title">Skip the screen-capture dialog</string>
     <string name="subs_advanced_body">Android normally shows a “Start recording or casting?” dialog every time subtitles start. Advanced users can pre-approve it once via adb, so subtitles start instantly from then on:\n\n1. Enable Developer options and USB debugging, connect your device to a computer with adb installed.\n\n2. Run:\n\n%1$s\n\nThat\'s it: the setting survives reboots, and you can turn USB debugging back off afterwards. The app itself doesn\'t change: Android just auto-grants the dialog.\n\nTo undo it:\n\n%2$s\n\nNote: this relies on undocumented Android behavior (the PROJECT_MEDIA app-op). On some devices (e.g. certain Xiaomi/Samsung builds) it may not work or may get reset by the system; the normal dialog is always the fallback.</string>
     <string name="subs_advanced_copy">Copy command</string>
     <string name="subs_advanced_copied">Command copied</string>
-    
+
     <string name="status_label">Status:</string>
     <string name="status_checking">Checking assets...</string>
     <string name="status_ready">Ready</string>
     <string name="status_error">Error</string>
-    
+
     <string name="section_settings">Settings</string>
     <string name="setting_auto_record">Auto-start recording</string>
     <string name="setting_auto_record_desc">Automatically begin recording when the keyboard opens</string>
@@ -46,11 +47,31 @@
 
     <string name="recognition_service_label">Offline Voice Input</string>
 
+    <!-- Authenticated FUTO bridge -->
+    <string name="bridge_section">FUTO offline voice bridge</string>
+    <string name="bridge_not_paired">Not paired. Pairing requires FUTO Keyboard’s approved pairing screen.</string>
+    <string name="bridge_paired">Paired with FUTO Keyboard. You can revoke access here.</string>
+    <string name="bridge_pair">Pair with FUTO Keyboard</string>
+    <string name="bridge_revoke">Revoke FUTO pairing</string>
+    <string name="bridge_pairing_title">Pair FUTO Keyboard?</string>
+    <string name="bridge_pairing_consent">FUTO Keyboard will be allowed to request offline voice transcription from this device. Continue to FUTO Keyboard to approve pairing.</string>
+    <string name="bridge_pairing_continue">Continue</string>
+    <string name="bridge_pairing_unavailable">FUTO Keyboard’s pairing screen is unavailable. Update FUTO Keyboard to a version that supports offline voice pairing.</string>
+    <string name="bridge_channel_name">Offline voice input</string>
+    <string name="bridge_notification_title">Offline voice input is active</string>
+    <string name="bridge_notification_text">FUTO Keyboard is recording or processing speech</string>
+    <string name="bridge_error_busy">Offline voice input is already active.</string>
+    <string name="bridge_error_mic_permission">Microphone permission is required in Offline Voice Input.</string>
+    <string name="bridge_error_capture">Offline voice input could not capture speech.</string>
+    <string name="bridge_error_no_match">No speech was recognized.</string>
+    <string name="bridge_error_timeout">Offline voice input timed out.</string>
+    <string name="bridge_error_foreground_start">Offline Voice Input could not start microphone recording while it is in the background.</string>
+
     <!-- Speech model management (transcribe.cpp GGUF backend) -->
     <string name="models_title">Speech models</string>
     <string name="models_section">Speech model</string>
     <string name="models_active_section">Active model</string>
-    <string name="models_desc">The built-in model works out of the box. You can also import any transcribe.cpp GGUF model you\'ve downloaded. The app stays fully offline; downloads happen in your browser. The voice keyboard picks up a model change after it restarts.</string>
+    <string name="models_desc">The built-in model works out of the box. You can also import any transcribe.cpp GGUF model you\'ve downloaded. The app stays fully offline; downloads happen in your browser.</string>
     <string name="models_builtin">Parakeet TDT 0.6B v3</string>
     <string name="models_builtin_sub">Included in the app · 25 European languages</string>
     <string name="models_loading">Loading model…</string>
@@ -67,14 +88,14 @@
     <string name="model_desc_sensevoice">English, Chinese, Cantonese, Japanese, Korean; fast</string>
     <string name="model_desc_whisper_small">99 languages, compact; translates to English</string>
     <string name="model_desc_nemotron">40 languages incl. Chinese, Japanese, Korean, Arabic, Hindi; with punctuation</string>
-    <string name="model_desc_parakeet_v3_q8">Like the built-in model, higher precision</string>
+    <string name="model_desc_parakeet_v3_q8">Parakeet TDT 0.6B v3 at higher precision</string>
     <string name="model_desc_whisper_turbo">99 languages, most accurate in this list; can\'t translate</string>
     <string name="model_desc_browse">Browse all transcribe.cpp models</string>
     <string name="models_no_browser">No browser found to open the link.</string>
     <string name="models_delete">Delete model</string>
     <string name="models_delete_confirm">Delete %1$s from the app\'s storage?</string>
     <string name="models_language_section">Language</string>
-    <string name="models_language_desc">The language passed to the model. “Automatic” lets the model decide. If speech is transcribed in the wrong language or script, pick your language explicitly. Languages the active model doesn\'t support are ignored.</string>
+    <string name="models_language_desc">The language passed to the model. “Automatic” lets the model decide. Whisper and other models that can be told the language follow it; Parakeet models always detect the language themselves and ignore this setting. Languages the active model doesn\'t support are ignored.</string>
     <string name="models_language_auto">Automatic</string>
     <string name="models_language_saved">Language saved</string>
     <string name="models_translate">Translate to English</string>
@@ -83,6 +104,18 @@
     <string name="models_threads_section">CPU threads</string>
     <string name="models_threads_desc">Threads used for transcription. “Automatic” picks a value based on this device\'s CPU. If transcription is slow, try different values; more threads is not always faster.</string>
     <string name="models_threads_auto">Automatic</string>
+    <!-- No model available (F-Droid builds start without one) -->
+    <string name="no_model_title">No speech model installed</string>
+    <string name="no_model_main">Voice input, live subtitles and file transcription need a speech model. Tap “Add a speech model” to download one in your browser and import it.</string>
+    <string name="no_model_steps">1. Tap “Download recommended model”. Your browser downloads Parakeet TDT 0.6B v3 (485 MB, 25 European languages).\n2. When the download has finished, tap “Import model file” below and pick the downloaded .gguf file (usually in Downloads).\n\nThe app itself stays offline; only your browser downloads the file. You can delete it from Downloads after importing.</string>
+    <string name="btn_download_recommended">Download recommended model (485 MB)</string>
+    <string name="btn_add_model">Add a speech model</string>
+    <string name="models_desc_no_builtin">Import any transcribe.cpp GGUF model you\'ve downloaded. The app stays fully offline; downloads happen in your browser.</string>
+    <string name="model_desc_recommended">Recommended · 25 European languages, fast and accurate</string>
+    <string name="voice_status_need_model">A speech model is needed before voice input can work.</string>
+    <string name="no_model_short">No speech model installed. Open Offline Voice Input to add one.</string>
+    <string name="voice_no_model">No speech model installed yet. Tap here to add one.</string>
+    <string name="ime_no_model_hint">Open the app to add one</string>
 
     <!-- Custom words (Whisper recognition bias) -->
     <string name="btn_custom_words">Custom words</string>
@@ -138,7 +171,41 @@
     <string name="voice_test_failed">Couldn\'t start voice input on this device.</string>
 
     <string name="voice_help_title">Voice input setup</string>
-    <string name="voice_help_body">How to use it\n• Open any app and tap the microphone on a supported keyboard/app. A small panel slides up, you speak, tap to stop, and the text is inserted. (Enable "Auto-stop after silence" in the settings to have it stop by itself.)\n\nWhich keyboards open the voice panel\n• Microsoft SwiftKey (not open source) and website voice search open the panel directly.\n• AnySoftKeyboard is the open-source way to get the panel: its mic key opens it as long as no voice keyboard is enabled on your system.\n\nOther open-source keyboards\n• HeliBoard, FlorisBoard, OpenBoard, Fossify Keyboard and Unexpected Keyboard don\'t open the panel: their mic key switches to the "Offline Voice Input" keyboard instead. Enable it once (see "Alternative: Voice keyboard"), speak there, and use its keyboard-switch key to go back. FUTO Keyboard ships its own voice input.\n• Gboard only uses Google\'s own voice typing and can\'t use this app at all.\n\nIf SwiftKey\'s own voice typing opens instead\n• Settings → Rich input → turn off "Multi-modal voice typing".\n• Then tap the mic again and pick "Offline Voice Input".\n\nIf Android asks which app to use\n• Choose "Offline Voice Input" and tap "Always".\n\nIf another app always opens instead\n• Open Settings → Apps → that app → "Open by default" → Clear defaults, then try again.</string>
+    <string name="voice_help_body">How to use it\n• Open any app and tap the microphone on a supported keyboard/app. A small panel slides up, you speak, tap to stop, and the text is inserted. (Enable “Auto-stop after silence” in the settings to have it stop by itself.)\n\nWhich keyboards open the voice panel\n• Microsoft SwiftKey (not open source) and website voice search open the panel directly.\n• AnySoftKeyboard is the open-source way to get the panel: its mic key opens it as long as no voice keyboard is enabled on your system.\n\nOther open-source keyboards\n• HeliBoard, FlorisBoard, OpenBoard, Fossify Keyboard and Unexpected Keyboard don\'t open the panel: their mic key switches to the “Offline Voice Input” keyboard instead. Enable it once (see “Alternative: Voice keyboard”), speak there, and use its keyboard-switch key to go back. FUTO Keyboard ships its own voice input.\n• Gboard only uses Google\'s own voice typing and can\'t use this app at all.\n\nIf SwiftKey\'s own voice typing opens instead\n• Settings → Rich input → turn off “Multi-modal voice typing”.\n• Then tap the mic again and pick “Offline Voice Input”.\n\nIf Android asks which app to use\n• Choose “Offline Voice Input” and tap “Always”.\n\nIf another app always opens instead\n• Open Settings → Apps → that app → “Open by default” → Clear defaults, then try again.</string>
+
+    <!-- Voice panel, keyboard, file transcription and live subtitles -->
+    <string name="voice_listening">Listening… (tap to stop)</string>
+    <string name="voice_no_speech">No speech recognized</string>
+    <string name="voice_processing">Processing…</string>
+    <string name="voice_need_mic">Microphone permission required.\nGrant it in the main app.</string>
+    <string name="ime_tap_to_record">Tap to record</string>
+    <string name="ime_tap_to_stop">Tap to stop</string>
+    <string name="ime_listening">Listening…</string>
+    <string name="ime_need_mic">No microphone permission</string>
+    <string name="ime_need_mic_hint">Open the app to grant it</string>
+    <string name="ime_switch_keyboard">Switch keyboard</string>
+    <string name="ime_space">Space</string>
+    <string name="ime_enter">Enter</string>
+    <string name="ime_backspace">Backspace</string>
+    <string name="action_close">Close</string>
+    <string name="file_preparing">Preparing…</string>
+    <string name="file_decoding">Decoding audio…</string>
+    <string name="file_transcribing">Transcribing…</string>
+    <string name="file_transcribing_progress">Transcribing… %1$s / %2$s</string>
+    <string name="file_transcribing_at">Transcribing… %1$s</string>
+    <string name="file_copy">Copy to clipboard</string>
+    <string name="file_copied">Copied to clipboard</string>
+    <string name="file_copied_auto">Transcription copied to clipboard</string>
+    <string name="file_no_audio">No audio file received</string>
+    <string name="file_decode_error">Could not decode this audio file</string>
+    <string name="file_no_speech">No speech recognized in this file</string>
+    <string name="subs_waiting">Waiting for audio…</string>
+    <string name="subs_notification_title">Live subtitles active</string>
+    <string name="subs_notification_text">Captioning audio played on this device</string>
+    <string name="subs_stop">Stop</string>
+    <string name="subs_grant_overlay">Please allow “Display over other apps”</string>
+    <string name="subs_overlay_required">Live subtitles need the “Display over other apps” permission</string>
+    <string name="subs_capture_denied">Screen capture was denied</string>
 
     <!-- Floating mic bubble -->
     <string name="section_bubble">Floating mic bubble</string>

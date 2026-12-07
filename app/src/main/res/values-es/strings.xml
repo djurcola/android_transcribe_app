@@ -9,6 +9,7 @@
 
     <string name="section_subs">Subtítulos en directo</string>
     <string name="desc_subs">Muestra subtítulos para cualquier audio que se reproduzca en tu dispositivo. Tras iniciar, elige \'Compartir toda la pantalla\' para mejores resultados.</string>
+    <string name="subs_unsupported">Los subtítulos en directo requieren Android 10 o posterior: las versiones anteriores no permiten a las apps capturar el audio de otras apps.</string>
     <string name="btn_subs_start">Iniciar subtítulos en directo</string>
     <string name="btn_subs_advanced">Omitir el cuadro de permiso (avanzado)</string>
     <string name="subs_advanced_title">Omitir el cuadro de captura de pantalla</string>
@@ -51,10 +52,10 @@
     <string name="model_desc_sensevoice">Inglés, chino, cantonés, japonés, coreano; rápido</string>
     <string name="model_desc_whisper_small">99 idiomas, compacto; traduce al inglés</string>
     <string name="model_desc_nemotron">40 idiomas incl. chino, japonés, coreano, árabe, hindi; con puntuación</string>
-    <string name="model_desc_parakeet_v3_q8">Como el modelo integrado, mayor precisión</string>
+    <string name="model_desc_parakeet_v3_q8">Parakeet TDT 0.6B v3 con mayor precisión</string>
     <string name="model_desc_whisper_turbo">99 idiomas, el más preciso de esta lista; no traduce</string>
     <string name="model_desc_browse">Explorar todos los modelos de transcribe.cpp</string>
-    <string name="models_desc">El modelo integrado funciona al instante. También puedes importar cualquier modelo GGUF de transcribe.cpp que hayas descargado. La app permanece totalmente sin conexión; las descargas se hacen en tu navegador. El teclado de voz aplica un cambio de modelo tras reiniciarse.</string>
+    <string name="models_desc">El modelo integrado funciona al instante. También puedes importar cualquier modelo GGUF de transcribe.cpp que hayas descargado. La app permanece totalmente sin conexión; las descargas se hacen en tu navegador.</string>
     <string name="models_loading">Cargando modelo…</string>
     <string name="models_import">Importar archivo de modelo (.gguf)</string>
     <string name="models_importing">Importando %1$s…</string>
@@ -69,7 +70,7 @@
     <string name="models_delete">Eliminar modelo</string>
     <string name="models_delete_confirm">¿Eliminar %1$s del almacenamiento de la app?</string>
     <string name="models_language_section">Idioma</string>
-    <string name="models_language_desc">El idioma que se pasa al modelo. «Automático» deja que el modelo decida. Si el habla se transcribe en el idioma o alfabeto equivocado, elige tu idioma explícitamente. Los idiomas que el modelo activo no admite se ignoran.</string>
+    <string name="models_language_desc">El idioma que se pasa al modelo. «Automático» deja que el modelo decida. Whisper y otros modelos a los que se puede indicar el idioma lo respetan; los modelos Parakeet siempre detectan el idioma por sí mismos e ignoran este ajuste. Los idiomas que el modelo activo no admite se ignoran.</string>
     <string name="models_language_auto">Automático</string>
     <string name="models_language_saved">Idioma guardado</string>
     <string name="models_translate">Traducir al inglés</string>
@@ -78,6 +79,18 @@
     <string name="models_threads_section">Hilos de CPU</string>
     <string name="models_threads_desc">Hilos usados para la transcripción. «Automático» elige un valor según la CPU de este dispositivo. Si la transcripción es lenta, prueba otros valores; más hilos no siempre es más rápido.</string>
     <string name="models_threads_auto">Automático</string>
+    <!-- No model available (F-Droid builds start without one) -->
+    <string name="no_model_title">No hay ningún modelo de voz instalado</string>
+    <string name="no_model_main">La entrada de voz, los subtítulos en directo y la transcripción de archivos necesitan un modelo de voz. Toca «Añadir un modelo de voz» para descargar uno en tu navegador e importarlo.</string>
+    <string name="no_model_steps">1. Toca «Descargar el modelo recomendado». Tu navegador descarga Parakeet TDT 0.6B v3 (485 MB, 25 idiomas europeos).\n2. Cuando termine la descarga, toca «Importar archivo de modelo» abajo y elige el archivo .gguf descargado (normalmente en Descargas).\n\nLa app en sí permanece sin conexión; solo tu navegador descarga el archivo. Puedes borrarlo de Descargas después de importarlo.</string>
+    <string name="btn_download_recommended">Descargar el modelo recomendado (485 MB)</string>
+    <string name="btn_add_model">Añadir un modelo de voz</string>
+    <string name="models_desc_no_builtin">Importa cualquier modelo GGUF de transcribe.cpp que hayas descargado. La app permanece totalmente sin conexión; las descargas se hacen en tu navegador.</string>
+    <string name="model_desc_recommended">Recomendado · 25 idiomas europeos, rápido y preciso</string>
+    <string name="voice_status_need_model">Se necesita un modelo de voz para la entrada de voz.</string>
+    <string name="no_model_short">No hay ningún modelo de voz instalado. Abre Offline Voice Input para añadir uno.</string>
+    <string name="voice_no_model">Aún no hay ningún modelo de voz instalado. Toca aquí para añadir uno.</string>
+    <string name="ime_no_model_hint">Abre la app para añadir uno</string>
 
     <!-- Custom words (Whisper recognition bias) -->
     <string name="btn_custom_words">Palabras personalizadas</string>
@@ -134,6 +147,39 @@
     <string name="voice_help_title">Configuración de la entrada de voz</string>
     <string name="voice_help_body">Cómo usarlo\n• Abre cualquier app y toca el micrófono de un teclado/una app compatible. Aparece un panel pequeño, hablas, tocas para detener y el texto se inserta. (Activa «Parada automática tras silencio» en los ajustes para que se detenga solo.)\n\nQué teclados abren el panel de voz\n• Microsoft SwiftKey (no es de código abierto) y la búsqueda por voz de los sitios web abren el panel directamente.\n• AnySoftKeyboard es la vía de código abierto al panel: su tecla de micrófono lo abre mientras no haya ningún teclado de voz activado en tu sistema.\n\nOtros teclados de código abierto\n• HeliBoard, FlorisBoard, OpenBoard, Fossify Keyboard y Unexpected Keyboard no abren el panel: su tecla de micrófono cambia al teclado «Offline Voice Input». Actívalo una vez (mira «Alternativa: teclado de voz»), habla allí y vuelve con su tecla de cambio de teclado. FUTO Keyboard trae su propia entrada de voz.\n• Gboard solo usa la entrada de voz de Google y no puede usar esta app en absoluto.\n\nSi se abre la entrada de voz propia de SwiftKey\n• Ajustes → Entrada enriquecida → desactiva «Entrada de voz multimodal».\n• Luego toca de nuevo el micrófono y elige «Offline Voice Input».\n\nSi Android pregunta qué app usar\n• Elige «Offline Voice Input» y toca «Siempre».\n\nSi siempre se abre otra app\n• Abre Ajustes → Aplicaciones → esa app → «Abrir de forma predeterminada» → Borrar valores predeterminados, e inténtalo de nuevo.</string>
 
+    <!-- Voice panel, keyboard, file transcription and live subtitles -->
+    <string name="voice_listening">Escuchando… (toca para detener)</string>
+    <string name="voice_no_speech">No se reconoció voz</string>
+    <string name="voice_processing">Procesando…</string>
+    <string name="voice_need_mic">Se necesita permiso de micrófono.\nConcédelo en la app.</string>
+    <string name="ime_tap_to_record">Toca para grabar</string>
+    <string name="ime_tap_to_stop">Toca para detener</string>
+    <string name="ime_listening">Escuchando…</string>
+    <string name="ime_need_mic">Sin permiso de micrófono</string>
+    <string name="ime_need_mic_hint">Abre la app para concederlo</string>
+    <string name="ime_switch_keyboard">Cambiar teclado</string>
+    <string name="ime_space">Espacio</string>
+    <string name="ime_enter">Intro</string>
+    <string name="ime_backspace">Retroceso</string>
+    <string name="action_close">Cerrar</string>
+    <string name="file_preparing">Preparando…</string>
+    <string name="file_decoding">Decodificando audio…</string>
+    <string name="file_transcribing">Transcribiendo…</string>
+    <string name="file_transcribing_progress">Transcribiendo… %1$s / %2$s</string>
+    <string name="file_transcribing_at">Transcribiendo… %1$s</string>
+    <string name="file_copy">Copiar al portapapeles</string>
+    <string name="file_copied">Copiado al portapapeles</string>
+    <string name="file_copied_auto">Transcripción copiada al portapapeles</string>
+    <string name="file_no_audio">No se recibió ningún archivo de audio</string>
+    <string name="file_decode_error">No se pudo decodificar este archivo de audio</string>
+    <string name="file_no_speech">No se reconoció voz en este archivo</string>
+    <string name="subs_waiting">Esperando audio…</string>
+    <string name="subs_notification_title">Subtítulos en directo activos</string>
+    <string name="subs_notification_text">Subtitulando el audio que se reproduce en este dispositivo</string>
+    <string name="subs_stop">Detener</string>
+    <string name="subs_grant_overlay">Permite «Mostrar sobre otras apps»</string>
+    <string name="subs_overlay_required">Los subtítulos en directo necesitan el permiso «Mostrar sobre otras apps»</string>
+    <string name="subs_capture_denied">Se denegó la captura de pantalla</string>
     <string name="section_bubble">Burbuja de micrófono flotante</string>
     <string name="desc_bubble">Muestra una burbuja de micrófono arrastrable en pantalla. Tócala para grabar; la transcripción se copia al portapapeles y se guarda en el historial.</string>
     <string name="bubble_enable">Mostrar burbuja de micrófono</string>
