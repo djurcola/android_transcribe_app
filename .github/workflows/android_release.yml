@@ -154,7 +154,9 @@ jobs:
   # recipe (.github/fdroid), then signed and attached to the release.
   fdroid:
     needs: build
-    if: github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/')
+    # The F-Droid recipe pins notune's repository, so a fork's commit cannot be
+    # checked out there. Keep the reproducible-build job upstream-only.
+    if: (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/')) && github.repository == 'notune/android_transcribe_app'
     runs-on: ubuntu-latest
     permissions:
       contents: write
