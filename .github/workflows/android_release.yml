@@ -88,9 +88,11 @@ jobs:
         echo "$KEYSTORE_BASE64" | base64 --decode > release.keystore
 
     # The standard flavor (bundled model) is what releases ship; the fdroid
-    # flavor is built too so a change that breaks it shows up on any branch.
-    # (The published F-Droid APK comes from the fdroid job below.)
+    # flavor is built too so a tag proves both. Branch pushes only build the
+    # debug flavors (assembleDebug covers standard + fdroid) and need no
+    # release keystore.
     - name: Build Release APKs
+      if: startsWith(github.ref, 'refs/tags/')
       env:
         KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
         KEY_PASS: ${{ secrets.KEY_PASS }}
