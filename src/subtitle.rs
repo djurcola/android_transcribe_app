@@ -228,7 +228,35 @@ pub unsafe extern "system" fn Java_dev_notune_transcribe_LiveSubtitleService_ini
                     let elapsed = started.elapsed().as_secs_f64();
                     log::info!(
                         "Subtitle {} job: {:.1}s audio in {:.2}s (lag {:.1}s)",
-                        if job.is_final {
+                        if job.is_final { "final" } else { "partial" },
+                        audio_secs,
+                        elapsed,
+                        lag as f64 / SAMPLE_RATE as f64,
+                    );
+
+                    // Track transcription speed (EMA) so the pusher can predict
+                    // job costs; also reflects thermal throttling over time.
+                    let sample = (elapsed / audio_secs * 1000.0) as u32;
+                    let old = rtf_milli.load(Ordering::SeqCst);
+                    let ema = if old == 0 { sample } else { (old * 7 + sample * 3) / 10 };
+                    rtf_milli.store(ema, Ordering::SeqCst);
+
+                    if let Ok(r) = res {
+                        let text = r.trim();
+                        if !text.is_empty() && gap_pending {
+                            // Mark the dropped stretch so the transcript doesn't
+                            // silently glue unrelated sentences together.
+                            deliver(&mut env, "…", true);
+                            gap_pending = false;
+                        }
+                        if !text.is_empty() || job.is_final {
+                            deliver(&mut env, text, job.is_final);
+                        }
+                    }
+                }
+            }
+
+            if job.is_final {
                 pending_finals.fetch_sub(1, Ordering::SeqCst);
             }
             worker_busy.store(false, Ordering::SeqCst);
