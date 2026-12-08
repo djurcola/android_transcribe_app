@@ -68,14 +68,43 @@ jobs:
         restore-keys: |
           ${{ runner.os }}-gradle-
 
+    # All CI debug artifacts use the shared Android test-only signing identity,
+    # so a new build can install over an earlier one without uninstalling.
+    - name: Prepare CI test signing
+      env:
+        ANDROID_TEST_KEYSTORE_B64: ${{ secrets.ANDROID_TEST_KEYSTORE_B64 }}
+        ANDROID_TEST_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_TEST_KEYSTORE_PASSWORD }}
+        ANDROID_TEST_KEY_ALIAS: ${{ secrets.ANDROID_TEST_KEY_ALIAS }}
+        ANDROID_TEST_KEY_PASSWORD: ${{ secrets.ANDROID_TEST_KEY_PASSWORD }}
+      run: |
+        if [ -z "${ANDROID_TEST_KEYSTORE_B64:-}" ] || [ -z "${ANDROID_TEST_KEYSTORE_PASSWORD:-}" ] || \
+           [ -z "${ANDROID_TEST_KEY_ALIAS:-}" ] || [ -z "${ANDROID_TEST_KEY_PASSWORD:-}" ]; then
+          echo "::error::CI test signing inputs are missing or empty"
+          exit 1
+        fi
+        umask 077
+        keystore="$RUNNER_TEMP/ovi-test-signing.keystore"
+        printf '%s\n' "$ANDROID_TEST_KEYSTORE_B64" | base64 --decode > "$keystore"
+        chmod 600 "$keystore"
+        test -s "$keystore"
+        keytool -list -keystore "$keystore" -storepass "$ANDROID_TEST_KEYSTORE_PASSWORD" \
+          -alias "$ANDROID_TEST_KEY_ALIAS" > /dev/null
+        echo "ANDROID_TEST_KEYSTORE_PATH=$keystore" >> "$GITHUB_ENV"
+
     - name: Build Debug APK
+      env:
+        ANDROID_TEST_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_TEST_KEYSTORE_PASSWORD }}
+        ANDROID_TEST_KEY_ALIAS: ${{ secrets.ANDROID_TEST_KEY_ALIAS }}
+        ANDROID_TEST_KEY_PASSWORD: ${{ secrets.ANDROID_TEST_KEY_PASSWORD }}
       run: ./gradlew assembleDebug
 
     - name: Upload Debug APK Artifact
       uses: actions/upload-artifact@v4
       with:
         name: app-debug-apk
-        path: app/build/outputs/apk/debug/app-debug.apk
+        path: |
+          app/build/outputs/apk/standard/debug/*.apk
+          app/build/outputs/apk/fdroid/debug/*.apk
 
     # Release signing is deliberately tag-only. Branch pushes still perform a
     # complete native Rust/NDK debug build and publish an installable artifact,

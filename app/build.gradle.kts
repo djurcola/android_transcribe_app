@@ -10,6 +10,16 @@ plugins {
 val targetAbis = (project.findProperty("targetAbis") as String? ?: "arm64-v8a")
     .split(",").map { it.trim() }.filter { it.isNotEmpty() }
 
+// CI builds share one stable test-only signing identity so successive APKs can
+// update each other in place. Local builds without these env vars keep the
+// normal debug keystore; tagged releases still use release.keystore.
+val testKeystorePath = System.getenv("ANDROID_TEST_KEYSTORE_PATH")
+val testKeystorePassword = System.getenv("ANDROID_TEST_KEYSTORE_PASSWORD")
+val testKeyAlias = System.getenv("ANDROID_TEST_KEY_ALIAS")
+val testKeyPassword = System.getenv("ANDROID_TEST_KEY_PASSWORD")
+val hasTestSigning = listOf(testKeystorePath, testKeystorePassword, testKeyAlias, testKeyPassword)
+    .all { !it.isNullOrBlank() }
+
 android {
     namespace = "dev.notune.transcribe"
     compileSdk = 36
@@ -39,6 +49,15 @@ android {
     }
 
     signingConfigs {
+        if (hasTestSigning) {
+            getByName("debug") {
+                storeFile = file(testKeystorePath!!)
+                storePassword = testKeystorePassword
+                keyAlias = testKeyAlias
+                keyPassword = testKeyPassword
+            }
+        }
+
         create("release") {
             val ksFile = rootProject.file("release.keystore")
             if (ksFile.exists()) {
@@ -51,6 +70,11 @@ android {
     }
 
     buildTypes {
+        debug {
+            if (hasTestSigning) {
+                signingConfig = signingConfigs.getByName("debug")
+            }
+        }
         release {
             // R8 drops the unused parts of Material/AppCompat. Native code
             // calls back into Java by name; proguard-rules.pro keeps those.
